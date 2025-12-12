@@ -1,0 +1,17 @@
+version: "3.8"
+
+services:
+  fswiki:
+    build: .
+    container_name: fswiki
+    ports:
+      - "38080:80"
+    volumes:
+      # データの永続化
+      - ./data:/var/www/fswiki/data
+      - ./backup:/var/www/fswiki/backup
+      - ./attach:/var/www/fswiki/attach
+      - ./pdf:/var/www/fswiki/pdf
+      - ./log:/var/www/fswiki/log
+      - ./config:/var/www/fswiki/config
+    restart: unless-stopped
