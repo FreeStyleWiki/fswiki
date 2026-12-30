@@ -85,7 +85,12 @@ sub param {
 		if(defined($name)) {
 			#my @array = map {&Jcode::convert(\$_, "euc")} $self->CGI::param($name,$value);
 			#return @array;
-			my @values = $self->CGI::param($name,$value);
+			# my @values = $self->CGI::param($name,$value);
+			if(defined($value)) {
+				return $self->CGI::param($name, $value);
+			}
+			# multi_param() requires CGI.pm v4.05 or newer
+			my @values = $self->CGI::multi_param($name);
 			my @array = ();
 			foreach my $value (@values){
 				&Jcode::convert(\$value,"euc");
@@ -99,13 +104,18 @@ sub param {
 				return undef;
 			}
 		} else {
-			return map { &Jcode::convert(\$_, "euc") } $self->CGI::param();
+			return map { &Jcode::convert(\$_, "euc") } $self->CGI::multi_param();
 		}
 	} else {
 		if(defined($name)) {
-			return $self->CGI::param($name, $value);
+			# return $self->CGI::param($name, $value);
+			if (defined($value)) {
+				return $self->CGI::param($name, $value);
+			}
+			# multi_param() requires CGI.pm v4.05 or newer
+			return wantarray ? $self->CGI::multi_param($name) : scalar $self->CGI::param($name);
 		} else {
-			return $self->CGI::param();
+			return $self->CGI::multi_param();
 		}
 	}
 }
@@ -125,7 +135,7 @@ sub get_url {
 		}
 		$query .= &Util::url_encode($param);
 		$query .= "=";
-		$query .= &Util::url_encode($self->param($param));
+		$query .= &Util::url_encode(scalar $self->param($param));
 	}
 	return $url.$query;
 }
